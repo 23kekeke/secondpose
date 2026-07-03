@@ -75,3 +75,9 @@ Our code is released under MIT License (see LICENSE file for details).
 ## Contact
 `yamei.chen@tum.de`
 
+## 验证cuda和gpu能正常运行
+```
+conda activate secondpose5090
+cd ~/interm/zzm/SecondPose
+python verify_cuda_gpu.py
+```

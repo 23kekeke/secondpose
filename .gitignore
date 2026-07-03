@@ -1,0 +1,40 @@
+# Python
+__pycache__/
+*.py[cod]
+*.so
+*.egg-info/
+build/
+dist/
+
+# IDE
+.vscode/
+.idea/
+.DS_Store
+
+# Dataset and detection files
+data/
+datasets/
+NOCS/
+detection/
+
+# Models / pretrained weights
+pretrained/
+checkpoints/
+*.pth
+*.pt
+*.ckpt
+*.onnx
+*.tar
+*.zip
+
+# Training outputs
+log/
+logs/
+outputs/
+runs/
+tensorboard/
+
+# Temporary files
+*.bak
+*.before_fix
+*.log

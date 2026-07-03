@@ -10,6 +10,7 @@ from module import PointNet2MSG
 from smap_utils import Feat2Smap
 from torchvision import transforms
 from rotation_utils import angle_of_rotation, Ortho6d2Mat
+from pathlib import Path
 def plot_pt(pt,index):
     import pyvista as pv
     import matplotlib.pyplot as plt
@@ -189,8 +190,27 @@ class Net(nn.Module):
         self.res = resolution
         self.ds_rate = ds_rate
         self.ds_res = resolution//ds_rate
-        extractor = ViTExtractor('dinov2_vits14', 14, device = 'cuda')
-        self.extractor =  torch.hub.load('facebookresearch/dinov2', 'dinov2_vits14').cuda()
+        self.extractor =  torch.hub.load(
+            str(Path(__file__).resolve().parents[1] / "pretrained/dinov2/hub/facebookresearch_dinov2_main"),
+            "dinov2_vits14",
+            source="local",
+            pretrained=False,
+        )
+        dino_weight_path = (
+            Path(__file__).resolve().parents[1]
+            / "pretrained/dinov2/checkpoints/dinov2_vits14_pretrain.pth"
+        )
+        dino_state_dict = torch.load(dino_weight_path, map_location="cpu")
+        self.extractor.load_state_dict(dino_state_dict, strict=False)
+        self.extractor = self.extractor.cuda().eval()
+
+        # 复用本地已加载的 DINOv2，避免 ViTExtractor 再次联网下载
+        extractor = ViTExtractor(
+            'dinov2_vits14',
+            14,
+            model=self.extractor,
+            device='cuda',
+        )
     
         self.extractor_preprocess = transforms.Normalize(mean=extractor.mean, std=extractor.std)
         self.extractor_layer = 11
