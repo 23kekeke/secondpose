@@ -140,3 +140,4 @@ if __name__ == "__main__":
     Trainer.solve()
 
     logger.info('\nFinish!\n')
+

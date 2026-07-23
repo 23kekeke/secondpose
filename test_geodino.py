@@ -21,28 +21,47 @@ from evaluation_utils import evaluate
 
 def get_parser():
     parser = argparse.ArgumentParser(
-        description="VI-Net")
+        description="VI-Net"
+    )
 
-    # pretrain
-    parser.add_argument("--gpus",
-                        type=str,
-                        default="0",
-                        help="gpu num")
-    parser.add_argument("--config",
-                        type=str,
-                        default="config/base.yaml",
-                        help="path to config file")
-    parser.add_argument("--dataset",
-                        type=str,
-                        default="REAL275",
-                        help="[REAL275 | CAMERA25]")
-    parser.add_argument("--test_epoch",
-                        type=int,
-                        default=0,
-                        help="test epoch")
-    args_cfg = parser.parse_args()
+    parser.add_argument(
+        "--gpus",
+        type=str,
+        default="0"
+    )
 
-    return args_cfg
+    parser.add_argument(
+        "--config",
+        type=str,
+        default="config/base.yaml"
+    )
+
+    parser.add_argument(
+        "--dataset",
+        type=str,
+        default="REAL275"
+    )
+
+    parser.add_argument(
+        "--eval_epoch",
+        type=int,
+        required=True,
+        help="Use the same epoch for PN2 and R"
+    )
+
+    parser.add_argument(
+        "--ts_checkpoint_dir",
+        type=str,
+        default="/home/ubuntu/interm/hzq/SecondPose/log/REAL275/PN2_1"
+    )
+
+    parser.add_argument(
+        "--r_checkpoint_dir",
+        type=str,
+        default="/home/ubuntu/interm/zzm/SecondPose/log/REAL275/VI_Net_geodino"
+    )
+
+    return parser.parse_args()
 
 
 def init():
@@ -50,7 +69,9 @@ def init():
     cfg = gorilla.Config.fromfile(args.config)
     cfg.dataset = args.dataset
     cfg.gpus = args.gpus
-    cfg.test_epoch = args.test_epoch
+    cfg.eval_epoch = args.eval_epoch
+    cfg.ts_checkpoint_dir = args.ts_checkpoint_dir
+    cfg.r_checkpoint_dir = args.r_checkpoint_dir
     cfg.log_dir = os.path.join('log', args.dataset)
     cfg.save_path = os.path.join(cfg.log_dir, 'results')
     if not os.path.isdir(cfg.save_path):
@@ -80,7 +101,11 @@ if __name__ == "__main__":
     from PN2 import Net
     ts_model = Net(cfg.n_cls)
     from VI_Net_geodino import Net
-    r_model = Net(cfg.resolution, cfg.ds_rate)
+    r_model = Net(
+        cfg.resolution,
+        cfg.ds_rate,
+        num_patches=cfg.num_patches
+    )
     
     if len(cfg.gpus)>1:
         ts_model = torch.nn.DataParallel(ts_model, range(len(cfg.gpus.split(","))))
@@ -90,13 +115,38 @@ if __name__ == "__main__":
     r_model = r_model.cuda()
     # sim_model= sim_model.cuda()
 
-    checkpoint = os.path.join(cfg.log_dir, 'PN2', 'epoch_' + str(0) + '.pth')
-    logger.info("=> loading PN2 checkpoint from path: {} ...".format(checkpoint))
-    gorilla.solver.load_checkpoint(model=ts_model, filename=checkpoint)
+    ts_checkpoint = os.path.join(
+        cfg.ts_checkpoint_dir,
+        "epoch_{}.pth".format(cfg.eval_epoch)
+    )
 
-    checkpoint = os.path.join(cfg.log_dir, 'VI_Net_geodino', 'epoch_' + str(cfg.test_epoch) + '.pth')
-    logger.info("=> loading VI-Net checkpoint from path: {} ...".format(checkpoint))
-    gorilla.solver.load_checkpoint(model=r_model, filename=checkpoint)
+    logger.info(
+        "=> loading PN2 checkpoint from path: {} ...".format(
+            ts_checkpoint
+        )
+    )
+
+    gorilla.solver.load_checkpoint(
+        model=ts_model,
+        filename=ts_checkpoint
+    )
+
+
+    r_checkpoint = os.path.join(
+        cfg.r_checkpoint_dir,
+        "epoch_{}.pth".format(cfg.eval_epoch)
+    )
+
+    logger.info(
+        "=> loading VI-Net checkpoint from path: {} ...".format(
+            r_checkpoint
+        )
+    )
+
+    gorilla.solver.load_checkpoint(
+        model=r_model,
+        filename=r_checkpoint
+    )
 
     # checkpoint = os.path.join(cfg.log_dir, 'SIM_Net', 'epoch_' + str(10) + '.pth')
     # logger.info("=> loading SIM-Net checkpoint from path: {} ...".format(checkpoint))
@@ -138,7 +188,11 @@ if __name__ == "__main__":
             shuffle=False,
             drop_last=False
         )
-    save_path = cfg.save_path + '/VI_Net_geodino/epoch_' + str(cfg.test_epoch) 
+    save_path = os.path.join(
+        cfg.save_path,
+        "PN2_1_epoch_{}".format(cfg.eval_epoch),
+        "VI_Net_geodino_epoch_{}".format(cfg.eval_epoch)
+    )
 
     if not os.path.isdir(save_path):
         os.makedirs(save_path)

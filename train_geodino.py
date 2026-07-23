@@ -69,7 +69,7 @@ def init():
         os.makedirs(cfg.log_dir)
 
     logger = get_logger(
-        level_print=logging.INFO, level_save=logging.WARNING, path_file=cfg.log_dir+"/training_logger.log")
+        level_print=logging.INFO, level_save=logging.INFO, path_file=cfg.log_dir+"/training_logger.log")
     gorilla.utils.set_cuda_visible_devices(gpu_ids=cfg.gpus)
 
     return logger, cfg
@@ -142,3 +142,4 @@ if __name__ == "__main__":
     Trainer.solve()
 
     logger.info('\nFinish!\n')
+

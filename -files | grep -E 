@@ -1,0 +1,13 @@
+ README.md                    |  78 [32m++++++++++[m[31m-[m
+ config/base.yaml             |  40 [32m+++[m[31m---[m
+ data_preprocess.py           |   4 [32m+[m[31m-[m
+ model/VI_Net_geodino.py      |  11 [32m+[m[31m-[m
+ model/extractor_dino.py      |   8 [32m+[m[31m-[m
+ provider/dataset.py          | 379 [31m---------------------------------------------------[m
+ provider/dataset_category.py |  40 [32m++++[m[31m--[m
+ test_geodino.py              | 116 [32m+++++++++++[m[31m-----[m
+ train.py                     |   1 [32m+[m
+ train_geodino.py             |   3 [32m+[m[31m-[m
+ utils/data_utils.py          |   8 [32m+[m[31m-[m
+ utils/solver_category.py     |  15 [32m+[m[31m-[m
+ 12 files changed, 244 insertions(+), 459 deletions(-)

@@ -205,12 +205,11 @@ class Net(nn.Module):
         self.extractor = self.extractor.cuda().eval()
 
         # 复用本地已加载的 DINOv2，避免 ViTExtractor 再次联网下载
-        extractor = ViTExtractor(
-            'dinov2_vits14',
-            14,
-            model=self.extractor,
-            device='cuda',
-        )
+        class DummyExtractor:
+            mean = (0.485, 0.456, 0.406)
+            std = (0.229, 0.224, 0.225)
+
+        extractor = DummyExtractor()
     
         self.extractor_preprocess = transforms.Normalize(mean=extractor.mean, std=extractor.std)
         self.extractor_layer = 11

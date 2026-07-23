@@ -99,7 +99,7 @@ class Solver(gorilla.solver.BaseSolver):
                 write_info = self.get_logger_info(
                     prefix, dict_info=self.log_buffer._output)
                 self.logger.info(write_info)
-                self.write_summary(self.log_buffer._output, mode)
+                self.write_summary(self.log_buffer._output, mode, self.iter)
             
             end = time.time()
 
@@ -129,7 +129,7 @@ class Solver(gorilla.solver.BaseSolver):
                     write_info = self.get_logger_info(
                         prefix, dict_info=self.log_buffer._output)
                     self.logger.info(write_info)
-                    self.write_summary(self.log_buffer._output, mode)
+                    self.write_summary(self.log_buffer._output, mode, self.iter)
         dict_info_epoch = self.log_buffer.avg
         self.log_buffer.clear()
 
@@ -163,15 +163,15 @@ class Solver(gorilla.solver.BaseSolver):
 
         return info
 
-    def write_summary(self, dict_info, mode):
+    def write_summary(self, dict_info, mode, global_step):
         keys = list(dict_info.keys())
         values = list(dict_info.values())
         if mode == "train":
             self.tb_writer.update_scalar(
-                list_name=keys, list_value=values, index_counter=0, prefix="train_")
+                list_name=keys, list_value=values, index_counter=0, prefix="train_", global_step=global_step)
         elif mode == "eval":
             self.tb_writer.update_scalar(
-                list_name=keys, list_value=values, index_counter=1, prefix="eval_")
+                list_name=keys, list_value=values, index_counter=1, prefix="eval_", global_step=global_step)
         else:
             assert False
 
@@ -378,7 +378,10 @@ class tools_writer():
         for i in range(num_counter):
             self.list_couter.append(0)
 
-    def update_scalar(self, list_name, list_value, index_counter, prefix):
+    def update_scalar(self, list_name, list_value, index_counter, prefix, global_step=None):
+        if global_step is None:
+                global_step = self.list_couter[index_counter]
+
         for name, value in zip(list_name, list_value):
             self.writer.add_scalar(prefix+name, float(value), self.list_couter[index_counter])
 

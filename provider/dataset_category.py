@@ -482,7 +482,15 @@ class TrainingDataset(Dataset):
         #print("READ MASK:",img_path,time.time()-st)
         
         assert(len(gts['class_ids'])==len(gts['instance_ids']))
-        mask = cv2.imread(img_path + '_mask.png')[:, :, 2] #480*640
+        mask_path = img_path + '_mask.png'
+
+        mask_img = cv2.imread(mask_path)
+
+        if mask_img is None:
+            print("Warning: broken mask image:", mask_path)
+            return None
+
+        mask = mask_img[:, :, 2] #480*640
 
         
         if instance_id == -1:
@@ -519,7 +527,15 @@ class TrainingDataset(Dataset):
         
 
         # rgb
-        rgb = cv2.imread(img_path + '_color.png')[:, :, :3]
+        rgb_path = img_path + '_color.png'
+
+        rgb = cv2.imread(rgb_path)
+
+        if rgb is None:
+            print("Warning: broken rgb image:", rgb_path)
+            return None
+
+        rgb = rgb[:, :, :3]
         rgb = rgb[:, :, ::-1] #480*640*3
         rgb_raw = rgb[rmin:rmax, cmin:cmax]
         
@@ -732,13 +748,21 @@ class TestDataset():
 
         else:
             assert False
+        reference_config = {
+            'data_dir': config.data_dir,
+            'sample_num': 2048,
+            'random_rotate': False,
+            'angle_range': 20
+        }
+
         self.trainDataset = TrainingDataset(
-        defaultTrainconfig,
-        self.dataset,
-        'r',
-        resolution = resolution,
-        ds_rate = ds_rate,
-        num_img_per_epoch=1)
+            reference_config,
+            self.dataset,
+            'r',
+            resolution=resolution,
+            ds_rate=ds_rate,
+            num_img_per_epoch=1
+        )
 
 
 

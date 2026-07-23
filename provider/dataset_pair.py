@@ -142,7 +142,15 @@ class TrainingDataset(Dataset):
         #print("READ MASK:",img_path,time.time()-st)
         num_instance = len(gts['instance_ids'])
         assert(len(gts['class_ids'])==len(gts['instance_ids']))
-        mask = cv2.imread(img_path + '_mask.png')[:, :, 2] #480*640
+        mask_path = img_path + '_mask.png'
+
+        mask_img = cv2.imread(mask_path)
+
+        if mask_img is None:
+            print("Warning: broken mask image:", mask_path)
+            return None
+
+        mask = mask_img[:, :, 2] #480*640
 
         idx = np.random.randint(0, num_instance)
         cat_id = gts['class_ids'][idx] - 1 # convert to 0-indexed
@@ -168,7 +176,15 @@ class TrainingDataset(Dataset):
         pts = pts + np.clip(0.001*np.random.randn(pts.shape[0], 3), -0.005, 0.005)
 
         # rgb
-        rgb = cv2.imread(img_path + '_color.png')[:, :, :3]
+        rgb_path = img_path + '_color.png'
+
+        rgb = cv2.imread(rgb_path)
+
+        if rgb is None:
+            print("Warning: broken rgb image:", rgb_path)
+            return None
+
+        rgb = rgb[:, :, :3]
         rgb = rgb[:, :, ::-1] #480*640*3
         rgb = rgb[rmin:rmax, cmin:cmax, :]
     

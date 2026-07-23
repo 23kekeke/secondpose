@@ -1,47 +1,47 @@
 rd_seed: 1
-n_cls: 6
+n_cls: 6 #6种类别：bottle、bowl、camera、can、laptop、mug
 resolution: 64
 ds_rate: 2
 mode: epoch
-max_epoch : 60
-num_mini_batch_per_epoch: 5000
-num_patches: 15
+max_epoch : 60 #训练轮次
+num_mini_batch_per_epoch: 5000 #每个 epoch 固定为 5000 个 batch，每个 epoch 样本数 = 5000 × 48 = 240000
+num_patches: 15 #控制 GeoDINO/DINOv2 图像特征和点云网格尺寸。
 
 optimizer:
-  type : Adam
-  lr   : 0.001
-  betas: [0.5, 0.999]
-  eps  : 0.000001
-  weight_decay: 0
+  type : Adam #优化器
+  lr   : 0.001 #基础最大学习率，warmup上去的
+  betas: [0.5, 0.999] #一阶梯度动量、二阶梯度平方动量
+  eps  : 0.000001 #数值稳定项，防止 Adam 在除以梯度方差平方根时出现除零或极小值
+  weight_decay: 0 #没有使用权重衰减
 
 
-lr_scheduler:
+lr_scheduler: #学习率调度
   type: WarmupCosineLR
   max_iters: 200000
-  warmup_factor: 0.001
-  warmup_iters: 2000
+  warmup_factor: 0.001 #初始学习率0.001 × 0.001 = 0.000001
+  warmup_iters: 2000 #在前 2000 个 step 内逐渐升到0.001
 
-loss:
+loss: #loss = vp_weight * vp_loss + ip_loss
   vp_weight: 100.0
   t_weight: 1.0
   s_weight: 1.0
 
 train_dataset:
-  data_dir: ../../data/NOCS
-  sample_num: 2048
+  data_dir: /home/ubuntu/interm/hzq/data/NOCS
+  sample_num: 2048 #每个物体实例最终采样 2048 个点
   random_rotate: True
-  angle_range: 20
+  angle_range: 20 #当前代码从三个轴分别采样，组合为随机旋转矩阵，增加姿态多样性，提高模型对旋转扰动的鲁棒性
 
 train_dataloader:
-  bs: 48
-  num_workers: 16
+  bs: 48 #每个 batch 48 个训练实例
+  num_workers: 16 #使用 16 个子进程并行读取和预处理数据
   shuffle: True
   drop_last: True
   pin_memory: False
 
 test:
-  sample_num: 2048
-  data_dir: ../../data/NOCS
+  sample_num: 2048 #测试时每个检测实例同样采样 2048 个点，必须和训练输入规模兼容。
+  data_dir: /home/ubuntu/interm/hzq/data/NOCS
 
 per_val: 10
 per_write: 50

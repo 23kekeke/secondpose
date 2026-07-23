@@ -57,7 +57,7 @@ def get_3d_bbox(scale, shift=0):
                             [+scale / 2, -scale / 2, scale / 2],
                             [+scale / 2, -scale / 2, -scale / 2],
                             [-scale / 2, -scale / 2, scale / 2],
-                            [-scale / 2, -scale / 2, -scale / 2]]) + shift
+                            [-scale / 2, -scale / 2, -scale / 2]]) + shift #？
 
     bbox_3d = bbox_3d.transpose()
     return bbox_3d
@@ -194,7 +194,7 @@ def compute_combination_RT_degree_cm_symmetry(RT_1, RT_2, scale, class_id, handl
                     'can',  # 4
                     'laptop',  # 5
                     'mug'  # 6
-                    ]
+                    ] #类别编号
     '''
 
     # make sure the last row is [0, 0, 0, 1]
